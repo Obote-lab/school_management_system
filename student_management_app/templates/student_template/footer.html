@@ -1,0 +1,112 @@
+<footer class="main-footer bg-dark text-white py-3">
+  <div class="container">
+    <div class="row">
+      <!-- About Us Section -->
+      <div class="col-md-4 mb-3">
+        <h5 class="text-uppercase font-weight-bold">About Us</h5>
+        <p class="text-muted">We provide innovative solutions in student management, leveraging technology for
+          efficiency and growth.</p>
+      </div>
+
+      <!-- Quick Links Section -->
+      <div class="col-md-4 mb-3">
+        <h5 class="text-uppercase font-weight-bold">Quick Links</h5>
+        <div class="row">
+          <div class="col-6">
+            <ul class="list-unstyled">
+              <li><a href="{% url 'student_home' %}" class="text-white hover-text-blue"><i class="fas fa-home"></i>
+                  Home</a></li>
+              <li><a href="{% url 'student_profile' %}" class="text-white hover-text-blue"><i class="fas fa-user"></i>
+                  Profile</a></li>
+              <li><a href="{% url 'student_all_notification' %}" class="text-white hover-text-blue"><i
+                    class="fas fa-bell"></i> Notifications</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Information Section -->
+      <div class="col-md-4 mb-3">
+        <h5 class="text-uppercase font-weight-bold">Contact Information</h5>
+        <ul class="list-unstyled">
+          <li><i class="fas fa-envelope"></i> <a href="mailto:info@igssax.io" class="text-white">info@igssax.io</a></li>
+          <li><i class="fas fa-phone-alt"></i> +254 798 618 570</li>
+          <li><i class="fas fa-map-marker-alt"></i> Nairobi, Kenya</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bottom Info Section -->
+    <div class="row justify-content-between align-items-center">
+      <div class="col-md-6">
+        <p class="text-sm mb-0">&copy; <span id="currentYear" style="color: aquamarine;"></span> <a
+            href="http://IGSSA.io" class="text-white font-weight-bold">IGSSA Spark</a>. All Rights Reserved.</p>
+      </div>
+      <div class="col-md-6 text-md-right">
+        <p class="text-sm mb-0"><strong>Vision:</strong> Stronger</p>
+      </div>
+    </div>
+
+    <!-- DateTime Section -->
+    <div class="row">
+      <div class="col-12 text-center">
+        <span id="datetime" style="font-size: 0.9rem; color: #11a2eb;"></span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  function updateDateTime() {
+    const now = new Date();
+    const options = {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    };
+    const formattedDateTime = now.toLocaleString('en-US', options);
+    document.getElementById('datetime').innerText = formattedDateTime;
+  }
+
+  setInterval(updateDateTime, 1000);
+
+  updateDateTime();
+
+  // Dynamically set the current year
+  document.getElementById('currentYear').innerText = new Date().getFullYear();
+</script>
+
+<script src="https://kit.fontawesome.com/a076d05399.js"></script>
+
+<!-- Additional CSS for Styling -->
+<style>
+  .hover-text-blue:hover {
+    color: #1e90ff !important;
+  }
+
+  .text-sm {
+    font-size: 0.875rem;
+  }
+
+  .font-weight-bold {
+    font-weight: 700;
+  }
+
+  .fa {
+    margin-right: 8px;
+    /* Adds space between the icon and text */
+  }
+
+  .list-unstyled {
+    padding-left: 0;
+  }
+
+  .col-md-4 {
+    padding-left: 0;
+    padding-right: 0;
+  }
+</style>

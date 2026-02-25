@@ -1,0 +1,208 @@
+{% load static %}
+
+<aside class="main-sidebar sidebar-dark-primary elevation-4"
+  style="background: linear-gradient(45deg, #171718, #5f615f); color: white;">
+  <!-- Brand Logo -->
+  <a href="index3.html" class="brand-link text-center" style="background-color: #3b5998; color: white;">
+    <img src="{% static 'dist/img/logo-color.png' %}" alt="IGSSAX Logo" class="brand-image img-circle elevation-3"
+      style="opacity: 0.8;">
+    <span class="brand-text font-weight-bold" style="font-size: 18px;">IGSSAX</span>
+  </a>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <!-- Sidebar user panel -->
+    <div class="user-panel mt-3 pb-3 mb-3 d-flex align-items-center"
+      style="background-color: #ffffff20; border-radius: 10px;">
+      <div class="image">
+        <img
+          src="{% if user.profile_pic %}{{ user.profile_pic.url }}{% else %}{% static 'dist/img/profile_pic.jpg' %}{% endif %}"
+          class="img-circle elevation-2" alt="User Image" style="border: 2px solid white;">
+      </div>
+      <div class="info pl-2">
+        <a href="{% url 'admin_profile' %}" class="d-block text-white font-weight-bold">{{ user.username }}</a>
+      </div>
+    </div>
+
+    <!-- Sidebar Menu -->
+    <nav class="mt-2">
+      <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+
+        <!-- Home -->
+        <li class="nav-item">
+          {% url 'admin_home' as admin_home %}
+          <a href="{{ admin_home }}" class="nav-link {% if request.path == admin_home %} active {% endif %}"
+            style="color: white;">
+            <i class="nav-icon fas fa-home text-warning"></i>
+            <p>Home</p>
+          </a>
+        </li>
+
+        <!-- Add Staff -->
+        <li class="nav-item">
+          {% url 'add_staff' as add_staff %}
+          <a href="{{ add_staff }}" class="nav-link {% if request.path == add_staff %} active {% endif %}"
+            style="color: white;">
+            <i class="nav-icon fas fa-user-plus text-primary"></i>
+            <p>Add Staff</p>
+          </a>
+        </li>
+
+        <!-- Manage Staff -->
+        <li class="nav-item">
+          {% url 'manage_staff' as manage_staff %}
+          <a href="{{ manage_staff }}" class="nav-link {% if request.path == manage_staff %} active {% endif %}"
+            style="color: white;">
+            <i class="nav-icon fas fa-users-cog text-success"></i>
+            <p>Manage Staff</p>
+          </a>
+        </li>
+
+        <!-- Add Student -->
+        <li class="nav-item">
+          {% url 'add_student' as add_student %}
+          <a href="{{ add_student }}" class="nav-link {% if request.path == add_student %} active {% endif %}"
+            style="color: white;">
+            <i class="nav-icon fas fa-user-graduate text-info"></i>
+            <p>Add Student</p>
+          </a>
+        </li>
+
+        <!-- Manage Students -->
+        <li class="nav-item">
+          {% url 'manage_student' as manage_student %}
+          <a href="{{ manage_student }}" class="nav-link {% if request.path == manage_student %} active {% endif %}"
+            style="color: white;">
+            <i class="nav-icon fas fa-graduation-cap text-danger"></i>
+            <p>Manage Students</p>
+          </a>
+        </li>
+
+        <!-- Add Course -->
+        <li class="nav-item">
+          {% url 'add_course' as add_course %}
+          <a href="{{ add_course }}" class="nav-link {% if request.path == add_course %} active {% endif %}"
+            style="color: white;">
+            <i class="nav-icon fas fa-book-open text-warning"></i>
+            <p>Add Course</p>
+          </a>
+        </li>
+
+        <!-- Manage Course -->
+        <li class="nav-item">
+          {% url 'manage_course' as manage_course %}
+          <a href="{{ manage_course }}" class="nav-link {% if request.path == manage_course %} active {% endif %}"
+            style="color: white;">
+            <i class="nav-icon fas fa-book text-success"></i>
+            <p>Manage Course</p>
+          </a>
+        </li>
+
+        <!-- Add Subject -->
+        <li class="nav-item">
+          {% url 'add_subject' as add_subject %}
+          <a href="{{ add_subject }}" class="nav-link {% if request.path == add_subject %} active {% endif %}"
+            style="color: white;">
+            <i class="nav-icon fas fa-chalkboard-teacher text-primary"></i>
+            <p>Add Subject</p>
+          </a>
+        </li>
+
+        <!-- Manage Subject -->
+        <li class="nav-item">
+          {% url 'manage_subject' as manage_subject %}
+          <a href="{{ manage_subject }}" class="nav-link {% if request.path == manage_subject %} active {% endif %}"
+            style="color: white;">
+            <i class="nav-icon fas fa-book-reader text-info"></i>
+            <p>Manage Subject</p>
+          </a>
+        </li>
+
+        <!-- Manage Session Year -->
+        <li class="nav-item">
+          {% url 'manage_session' as manage_session %}
+          <a href="{{ manage_session }}" class="nav-link {% if request.path == manage_session %} active {% endif %}"
+            style="color: white;">
+            <i class="nav-icon fas fa-calendar text-danger"></i>
+            <p>Manage Session Year</p>
+          </a>
+        </li>
+
+        <!-- Student Feedback -->
+        <li class="nav-item">
+          {% url 'student_feedback_message' as student_feedback_message %}
+          <a href="{{ student_feedback_message }}"
+            class="nav-link {% if request.path == student_feedback_message %} active {% endif %}" style="color: white;">
+            <i class="nav-icon fas fa-comments text-success"></i>
+            <p>Student Feedback</p>
+          </a>
+        </li>
+
+        <!-- Staff Feedback -->
+        <li class="nav-item">
+          {% url 'staff_feedback_message' as staff_feedback_message %}
+          <a href="{{ staff_feedback_message }}"
+            class="nav-link {% if request.path == staff_feedback_message %} active {% endif %}" style="color: white;">
+            <i class="nav-icon fas fa-comments text-warning"></i>
+            <p>Staff Feedback</p>
+          </a>
+        </li>
+
+        <!-- Student Leave -->
+        <li class="nav-item">
+          {% url 'student_leave_view' as student_leave_view %}
+          <a href="{{ student_leave_view }}"
+            class="nav-link {% if request.path == student_leave_view %} active {% endif %}" style="color: white;">
+            <i class="nav-icon fas fa-calendar-times text-danger"></i>
+            <p>Student Leave</p>
+          </a>
+        </li>
+
+        <!-- Staff Leave -->
+        <li class="nav-item">
+          {% url 'staff_leave_view' as staff_leave_view %}
+          <a href="{{ staff_leave_view }}" class="nav-link {% if request.path == staff_leave_view %} active {% endif %}"
+            style="color: white;">
+            <i class="nav-icon fas fa-calendar-times text-info"></i>
+            <p>Staff Leave</p>
+          </a>
+        </li>
+
+        <!-- View Attendance -->
+        <li class="nav-item">
+          {% url 'admin_view_attendance' as admin_view_attendance %}
+          <a href="{{ admin_view_attendance }}"
+            class="nav-link {% if request.path == admin_view_attendance %} active {% endif %}" style="color: white;">
+            <i class="nav-icon fas fa-check-circle text-primary"></i>
+            <p>View Attendance</p>
+          </a>
+        </li>
+
+        <!-- Staff Notification -->
+        <li class="nav-item">
+          {% url 'admin_send_notification_staff' as admin_send_notification_staff %}
+          <a href="{{ admin_send_notification_staff }}"
+            class="nav-link {% if request.path == admin_send_notification_staff %} active {% endif %}"
+            style="color: white;">
+            <i class="nav-icon fas fa-bell text-warning"></i>
+            <p>Staff Notification</p>
+          </a>
+        </li>
+
+        <!-- Student Notification -->
+        <li class="nav-item">
+          {% url 'admin_send_notification_student' as admin_send_notification_student %}
+          <a href="{{ admin_send_notification_student }}"
+            class="nav-link {% if request.path == admin_send_notification_student %} active {% endif %}"
+            style="color: white;">
+            <i class="nav-icon fas fa-bell text-success"></i>
+            <p>Student Notification</p>
+          </a>
+        </li>
+
+      </ul>
+    </nav>
+    <!-- /.sidebar-menu -->
+  </div>
+  <!-- /.sidebar -->
+</aside>

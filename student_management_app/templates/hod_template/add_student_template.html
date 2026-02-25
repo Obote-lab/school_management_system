@@ -1,0 +1,26 @@
+{% extends 'hod_template/base_template.html' %}
+
+{% block page_title%}<h1>Add Students</h1>{% endblock page_title %}
+
+{% block main_content %}
+{% load static %}
+
+<section class="content">
+    <!-- /.container-fluid -->
+    <div class="container-fluid">
+        <div class="col-md-12">
+            <!-- general form elements -->
+            <div class="card card-primary">
+                <div class="card-header">
+                    <h3 class="card-title">Add Students</h3>
+                </div>
+                <!-- /.card-header -->
+                 {% url 'add_student_save' as action_path %}
+                 {% include 'hod_template/form_template.html' with messages=messages form=form action_path=action_path button_text="Add Student" %}
+            </div>
+        <!-- /.card -->
+        </div>
+    </div>
+</section>
+
+{% endblock main_content %}

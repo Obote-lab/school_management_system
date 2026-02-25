@@ -1,0 +1,112 @@
+{% extends 'staff_template/base_template.html' %}
+{% block page_title %}
+Edit Results
+{% endblock page_title %}
+{% block main_content %}
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <form action="{% url 'edit_student_result' %}" method="post">
+                    {% csrf_token %}
+                    <div class="card card-primary">
+                        <div class="card-header">
+                            <h3 class="card-title">Edit Results</h3>
+                        </div>
+                        <div class="card-body">
+                            {{ form }}
+                            <!-- Display Messages -->
+                            {% if messages %}
+                            {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} mt-2">
+                                {{ message }}
+                            </div>
+                            {% endfor %}
+                            {% endif %}
+                        </div>
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-primary btn-block" id="fetch_student">
+                                Update Result
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock main_content %}
+{% block custom_js %}
+<script>
+    $(document).ready(function () {
+        // Fetch students when session year or subject changes
+        $("#id_session_ids, #id_subject_id").change(function () {
+            fetchStudents();
+        });
+
+        // Fetch results when a student is selected
+        $("#id_student_ids").change(function () {
+            fetchResultStudent();
+        });
+
+        // Function to fetch students
+        function fetchStudents() {
+            const sessionYear = $("#id_session_ids").val();
+            const subject = $("#id_subject_id").val();
+
+            if (sessionYear && subject) {
+                $.ajax({
+                    url: "{% url 'get_students' %}",
+                    type: 'POST',
+                    data: {
+                        subject: subject,
+                        session_year: sessionYear,
+                        csrfmiddlewaretoken: "{{ csrf_token }}"
+                    },
+                    success: function (response) {
+                        const jsonData = JSON.parse(response);
+                        let options = "<option value=''>Select Student</option>";
+                        jsonData.forEach(student => {
+                            options += `<option value="${student.id}">ID: ${student.id} - ${student.name}</option>`;
+                        });
+                        $("#id_student_ids").html(options);
+                    },
+                    error: function () {
+                        alert("Error in fetching students.");
+                    }
+                });
+            }
+        }
+
+        // Function to fetch results for a selected student
+        function fetchResultStudent() {
+            const studentId = $("#id_student_ids").val();
+            const subject = $("#id_subject_id").val();
+
+            if (studentId && subject) {
+                $.ajax({
+                    url: "{% url 'fetch_result_student' %}",
+                    type: 'POST',
+                    data: {
+                        subject_id: subject,
+                        student_id: studentId,
+                        csrfmiddlewaretoken: "{{ csrf_token }}"
+                    },
+                    success: function (response) {
+                        if (response === "False") {
+                            alert("Result not found.");
+                        } else {
+                            const jsonData = JSON.parse(response);
+                            $("#id_assignment_marks").val(jsonData.assign_marks);
+                            $("#id_exam_marks").val(jsonData.exam_marks);
+                        }
+                    },
+                    error: function () {
+                        alert("Error in fetching results.");
+                    }
+                });
+            }
+        }
+    });
+</script>
+{% endblock custom_js %}

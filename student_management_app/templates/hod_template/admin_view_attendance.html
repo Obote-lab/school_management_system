@@ -1,0 +1,144 @@
+{% extends 'hod_template/base_template.html' %}
+{% block page_title %}
+View Attendance
+{% endblock page_title %}
+{% block main_content %}
+<!-- Main content -->
+<section class="content">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-12">
+        <!-- Attendance Form -->
+        <div class="card card-primary">
+          <div class="card-header">
+            <h3 class="card-title">View Attendance</h3>
+          </div>
+          <div class="card-body">
+            <!-- Subject Selection -->
+            <div class="form-group">
+              <label for="subject">Subject</label>
+              <select class="form-control" name="subject" id="subject">
+                {% for subject in subjects %}
+                <option value="{{ subject.id }}">{{ subject.subject_name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <!-- Session Year Selection -->
+            <div class="form-group">
+              <label for="session_year_id">Session Year</label>
+              <select class="form-control" name="session_year_id" id="session_year_id">
+                {% for session_year in session_year_id %}
+                <option value="{{ session_year.id }}">
+                  {{ session_year.session_start_year }} TO {{ session_year.session_end_year }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <!-- Messages -->
+            <div class="form-group">
+              {% if messages %}
+              {% for message in messages %}
+              <div class="alert alert-{{ message.tags }}" style="margin-top:10px">
+                {{ message }}
+              </div>
+              {% endfor %}
+              {% endif %}
+            </div>
+          </div>
+          <!-- Form Footer -->
+          <div class="card-footer">
+            <button type="button" class="btn btn-primary btn-block" id="fetch_attendance">
+              Fetch Attendance
+            </button>
+          </div>
+          <!-- Attendance Data -->
+          <div id="student_data" class="card-footer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock main_content %}
+
+{% block custom_js %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+  $(document).ready(function () {
+    // Fetch Attendance Dates
+    $("#fetch_attendance").click(function () {
+      var subject = $("#subject").val();
+      var session_year = $("#session_year_id").val();
+
+      $.ajax({
+        url: "{% url 'admin_get_attendance_dates' %}",
+        type: 'POST',
+        headers: {
+          'X-CSRFToken': '{{ csrf_token }}'
+        },
+        data: {
+          subject: subject,
+          session_year_id: session_year
+        },
+        success: function (response) {
+          if (response.length > 0) {
+            var div_data = "<div class='form-group'><label>Attendance Dates</label><select class='form-control' name='attendance_date' id='attendance_date'>";
+            for (var key in response) {
+              div_data += "<option value='" + response[key].id + "'>" + response[key].attendance_date + "</option>";
+            }
+            div_data += "</select></div>";
+            div_data += "<div class='form-group'>";
+            div_data += "<button id='fetch_student' class='btn btn-primary btn-block' type='button'>Fetch Student Attendance</button>";
+            div_data += "</div>";
+            $("#student_data").html(div_data);
+          } else {
+            $("#student_data").html("<div class='alert alert-danger'>No Attendance Data Found</div>");
+          }
+        },
+        error: function (jqXHR, textStatus, errorThrown) {
+          alert("Error fetching attendance dates: " + textStatus + " - " + errorThrown);
+        }
+      });
+    });
+
+    // Fetch Student Attendance
+    $(document).on("click", "#fetch_student", function () {
+      var attendance_date = $("#attendance_date").val();
+
+      $.ajax({
+        url: "{% url 'admin_get_attendance_student' %}",
+        type: 'POST',
+        headers: {
+          'X-CSRFToken': '{{ csrf_token }}'
+        },
+        data: {
+          attendance_date: attendance_date
+        },
+        success: function (response) {
+          if (response.length > 0) {
+            var div_data = "<div class='form-group'><label>Student Attendance:</label></div><div class='form-group'><div class='row'>";
+            for (var key in response) {
+              div_data += "<div class='col-lg-3'>";
+              div_data += "<label class='form-check-label'>" + response[key].name + "</label> ";
+
+              if (response[key].status) {
+                div_data += "<b>[ Present ]</b>";
+              } else {
+                div_data += "<b>[ Absent ]</b>";
+              }
+
+              div_data += "</div>";
+            }
+            div_data += "</div></div>";
+            $("#student_data").html(div_data);
+          } else {
+            $("#student_data").html("<div class='alert alert-danger'>No Student Attendance Data Found</div>");
+          }
+        },
+        error: function (jqXHR, textStatus, errorThrown) {
+          alert("Error fetching student attendance: " + textStatus + " - " + errorThrown);
+        }
+      });
+    });
+  });
+</script>
+{% endblock custom_js %}

@@ -1,0 +1,28 @@
+{% extends 'hod_template/base_template.html' %}
+{% block page_title %}
+    <div class="container-fluid text-center">
+        <h1>Edit Student</h1><br>
+        Username: {{ username }} | ID: {{ id }}
+    </div>
+{% endblock page_title %}
+
+{% block main_content %}
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card card-primary">
+                    <div class="card-header">
+                        <h3 class="card-title">Edit Student</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Include form_template.html with the form and button text -->
+                        {% url 'edit_student_save' as action_path %}
+                        {% include 'hod_template/form_template.html' with messages=messages button_text="Edit Student" form=form action_path=action_path %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock main_content %}

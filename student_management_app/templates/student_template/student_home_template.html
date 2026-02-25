@@ -1,0 +1,459 @@
+{% extends 'student_template/base_template.html' %}
+{% block page_title %}
+Home
+{% endblock page_title %}
+{% block main_content %}
+<!-- Main content -->
+<section class="content">
+  <div class="container-fluid">
+    {% if class_room.count > 0 %}
+    <div class="row">
+      <div class="col-lg-12 form-group">
+        {% for class_single in class_room %}
+        <a href="/join_class_room/{{ class_single.subject.id }}/{{ class_single.session_years.id }}"
+          class="btn btn-success">JOIN LIVE CLASS of {{ class_single.subject.subject_name }}</a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    <div class="row">
+      <div class="col-lg-3 col-6">
+        <div class="small-box bg-info">
+          <div class="inner">
+            <h3>{{ total_attendance }}</h3>
+            <p>Total Attendance</p>
+          </div>
+          <div class="icon">
+            <i class="ion ion-stats-bars"></i>
+          </div>
+          <a href="{% url 'student_view_attendance' %}" class="small-box-footer">More info <i
+              class="fas fa-arrow-circle-right"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-3 col-6">
+        <div class="small-box bg-success">
+          <div class="inner">
+            <h3>{{ attendance_absent }}</h3>
+            <p>Absent</p>
+          </div>
+          <div class="icon">
+            <i class="ion ion-close-circled"></i>
+          </div>
+          <a href="{% url 'student_view_attendance' %}" class="small-box-footer">More info <i
+              class="fas fa-arrow-circle-right"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-3 col-6">
+        <div class="small-box bg-warning">
+          <div class="inner">
+            <h3>{{ attendance_present }}</h3>
+            <p>Present</p>
+          </div>
+          <div class="icon">
+            <i class="ion ion-checkmark-circled"></i>
+          </div>
+          <a href="{% url 'student_view_attendance' %}" class="small-box-footer">More info <i
+              class="fas fa-arrow-circle-right"></i></a>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-6">
+        <div class="small-box bg-danger">
+          <div class="inner">
+            <h3>{{ subjects }}</h3>
+            <p>Total Subjects</p>
+          </div>
+          <div class="icon">
+            <i class="ion ion-ios-book"></i>
+          </div>
+          <a href="#" class="small-box-footer">More info <i
+              class="fas fa-arrow-circle-right"></i></a>
+        </div>
+      </div>
+      <!-- <div class="col-lg-3 col-6">
+        <div class="small-box bg-danger">
+          <div class="inner">
+            <h3>{{ subjects }}</h3>
+            <p>Total Subjects</p>
+          </div>
+          <div class="icon">
+            <i class="ion ion-pie-graph"></i>
+          </div>
+          <a href="#" class="small-box-footer">&nbsp;</a>
+        </div>
+      </div> -->
+
+    </div>
+
+    <div class="row">
+      <div class="col-lg-6">
+        <div class="card card-danger">
+          <div class="card-header">
+            <h3 class="card-title">Attendance Chart</h3>
+            <div class="card-tools">
+              <button type="button" class="btn btn-tool" data-card-widget="collapse"><i
+                  class="fas fa-minus"></i></button>
+              <button type="button" class="btn btn-tool" data-card-widget="remove"><i class="fas fa-times"></i></button>
+            </div>
+          </div>
+          <div class="card-body">
+            <canvas id="pieChart"
+              style="min-height: 250px; height: 250px; max-height: 250px; max-width: 100%;"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card card-success">
+          <div class="card-header">
+            <h3 class="card-title">Attendance Statistics</h3>
+            <div class="card-tools">
+              <button type="button" class="btn btn-tool" data-card-widget="collapse"><i
+                  class="fas fa-minus"></i></button>
+              <button type="button" class="btn btn-tool" data-card-widget="remove"><i class="fas fa-times"></i></button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart">
+              <canvas id="barChart"
+                style="min-height: 250px; height: 250px; max-height: 250px; max-width: 100%;"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leaflet Map Section -->
+    <div class="row">
+
+      <div class="col-3">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title text-center">Current Location</h3>
+          </div>
+          <div class="card-body">
+            <div id="leafletMap" style="height: 200px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-3">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title text-center">Attendance Gauge</h3>
+          </div>
+          <div class="card-body">
+            <div id="attendanceGauge" style="height: 200px;"></div>
+          </div>
+        </div>
+      </div>
+
+<div class="col-3">
+  <div class="card shadow-lg rounded-lg bg-white border border-gray-300">
+    <div
+      class="card-header bg-gradient-to-r from-blue-500 via-purple-500 to-indigo-600 text-white text-center p-4 rounded-t-lg">
+      <h3 class="card-title text-lg font-semibold">Subjects</h3>
+    </div>
+    <div class="card-body p-6">
+      <ul class="list-disc pl-5 space-y-2">
+        {% for subject in subject_names %}
+        <li class="text-gray-700 font-medium">{{ subject }}</li>
+        {% empty %}
+        <li class="text-red-500 font-medium">No subjects found</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+<style>
+  /* Card styles */
+.card {
+  border-radius: 15px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+  border-top-left-radius: 15px;
+  border-top-right-radius: 15px;
+}
+
+.card-body {
+  padding: 20px;
+}
+
+.card-header h3 {
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+
+/* List styles */
+ul {
+  list-style-type: disc;
+}
+li {
+  font-size: 1rem;
+  margin-bottom: 10px;
+}
+li.no-subjects {
+  color: #d9534f; 
+  font-style: italic;
+}
+.bg-gradient-to-r {
+  background: linear-gradient(to right, #1b97fd, #9173c9, #44e63e);
+}
+
+.text-gray-700 {
+  color: #4a4a4a;
+}
+
+.text-red-500 {
+  color: #f56565;
+}
+
+.text-white {
+  color: white;
+}
+
+.font-medium {
+  font-weight: 500;
+}
+
+.font-semibold {
+  font-weight: 600;
+}
+
+.space-y-2 {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+@media (max-width: 768px) {
+  .col-3 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+
+</style>
+
+
+    
+<div class="col-3">
+  <div class="card custom-card">
+    <div class="card-header">
+      <h3 class="card-title text-center text-lg font-semibold">Absence Percentage</h3>
+    </div>
+    <div class="card-body">
+      <p class="text-center text-4xl font-bold">{{ absence_percentage|floatformat:2 }}%</p>
+    </div>
+  </div>
+</div>
+<style>
+  .custom-card {
+    background: linear-gradient(to right, #1b97fd, #9173c9, #44e63e);
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    border: 1px solid #d1d5db;
+  
+  }
+
+  .custom-card .card-header {
+    background-color: rgba(60, 233, 17, 0.3);
+    padding: 1.5rem;
+    text-align: center;
+  }
+
+  .custom-card .card-body {
+    padding: 2rem;
+    text-align: center;
+  }
+  .custom-card .card-body p {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #ffffff;
+    height: 150px;
+
+    @media (max-width: 768px) {
+  .col-3 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+  }
+</style>
+
+
+
+    </div>
+  </div>
+</section>
+<!-- /.content -->
+{% endblock main_content %}
+{% block custom_js %}
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.zingchart.com/zingchart.min.js"></script>
+<script>
+  $(document).ready(function () {
+    // Initialize Pie Chart
+    var pieChartCanvas = $('#pieChart').get(0).getContext('2d');
+    var pieData = {
+      labels: ['ABSENT', 'PRESENT', 'TOTAL'],
+      datasets: [{
+        data: [{{ attendance_absent }}, {{ attendance_present }}, {{ total_attendance }}],
+        backgroundColor: ['#f56954', '#00a65a', '#ffc107']
+      }]
+    };
+    var pieOptions = {
+      maintainAspectRatio: false,
+      responsive: true
+    };
+    new Chart(pieChartCanvas, {
+      type: 'pie',
+      data: pieData,
+      options: pieOptions
+    });
+
+    // Initialize Bar Chart
+    var barChartCanvas = $('#barChart').get(0).getContext('2d');
+    var barChartData = {
+      labels: {{ data_name|safe }},
+      datasets: [
+        {
+          label: 'Present in Class',
+          backgroundColor: 'rgba(27, 168, 55,.6)',
+          data: {{ data1 }}
+        },
+        {
+          label: 'Absent in Class',
+          backgroundColor: 'rgba(240, 79, 58,.7)',
+          data: {{ data2 }}
+        }
+      ]
+    };
+    var barChartOptions = {
+      responsive: true,
+      maintainAspectRatio: false
+    };
+    new Chart(barChartCanvas, {
+      type: 'bar',
+      data: barChartData,
+      options: barChartOptions
+    });
+
+    // Initialize Leaflet Map with Real-Time User Location
+    var map = L.map('leafletMap').setView([0, 0], 2);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      // attribution: 'IGSSAX'
+    }).addTo(map);
+
+    var marker;
+
+    function updateLocation(position) {
+      var lat = position.coords.latitude;
+      var lon = position.coords.longitude;
+
+      map.setView([lat, lon], 14);
+
+      if (marker) {
+        marker.setLatLng([lat, lon]);
+      } else {
+        marker = L.marker([lat, lon]).addTo(map).bindPopup('current location.');
+      }
+      marker.openPopup();
+    }
+
+    function handleLocationError(error) {
+      console.error('Error getting location:', error);
+      alert('Unable to retrieve your location.');
+    }
+
+    if (navigator.geolocation) {
+      navigator.geolocation.watchPosition(updateLocation, handleLocationError, {
+        enableHighAccuracy: true,
+        maximumAge: 0,
+        timeout: 10000
+      });
+    } else {
+      alert('Geolocation is not supported by your browser.');
+    }
+
+
+
+  let chartConfig = {
+    globals: {
+      color: '#666',
+    },
+    backgroundColor: '#fff',
+    graphset: [
+      {
+        type: 'gauge',
+        width: '100%',
+        height: '100%',
+        title: {
+          text: 'Attendance  %',
+        },
+        plot: {
+          csize: '3%',
+          size: '100%',
+        },
+        scaleR: {
+          values: '0:100:10',
+          aperture: 130,
+          center: {
+            size: '20px',
+            borderColor: '#23211E',
+            borderWidth: '2px',
+          },
+          markers: [
+            {
+              type: 'area',
+              alpha: 0.95,
+              backgroundColor: '#db2c0d',
+              range: [0, 10],
+            },
+            {
+              type: 'area',
+              alpha: 0.95,
+              backgroundColor: '#db9d0d',
+              range: [10, 30],
+            },
+            {
+              type: 'area',
+              alpha: 0.95,
+              backgroundColor: '#00ff00',
+              range: [30, 100],
+            },
+          ],
+        },
+        tooltip: {
+          visible: false,
+        },
+        series: [
+          {
+          values: [{{ overall_attendance_percentage|floatformat:0  }}], 
+        valueBox: {
+          text: '%v%',
+          fontColor: '#00AE4D',
+          fontSize: '14px',
+          placement: 'center',
+        },
+        backgroundColor: '#23211E',
+      },
+    ],
+  },
+    ],
+};
+      zingchart.render({
+        id: 'attendanceGauge',
+        data: chartConfig,
+        height: '100%',
+        width: '100%',
+      });
+
+  
+  });
+</script>
+{% endblock custom_js %}

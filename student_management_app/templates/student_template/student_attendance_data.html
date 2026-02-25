@@ -1,0 +1,222 @@
+{% extends 'student_template/base_template.html' %}
+
+{% block custom_css %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  /* Global Styles */
+  body {
+    font-family: 'Arial', sans-serif;
+    background-color: #97f1ed;
+    color: #333;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: bold;
+    color: #2c3e50;
+  }
+
+  .card {
+    border-radius: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 8px rgba(106, 222, 226, 0.1);
+    background-color: #fff;
+  }
+
+  .card-header {
+    background-color: #2c3e50;
+    color: #fff;
+    padding: 15px;
+    border-radius: 10px 10px 0 0;
+    font-size: 1.2em;
+    
+  }
+
+  .card-body {
+    padding: 30px;
+  }
+
+  .attendance-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+  }
+
+  .attendance-table th,
+  .attendance-table td {
+    padding: 12px;
+    text-align: center;
+    border: 1px solid #ddd;
+    font-size: 1.1em;
+  }
+
+  .attendance-table th {
+    background-color: #ecf0f1;
+    font-weight: bold;
+  }
+
+  .attendance-table .attendance-present {
+    background-color: #27ae60;
+    color: white;
+    font-weight: bold;
+  }
+
+  .attendance-table .attendance-absent {
+    background-color: #e74c3c;
+    color: white;
+    font-weight: bold;
+  }
+
+  .attendance-summary {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 1.2em;
+    color: #34495e;
+  }
+
+  .attendance-summary p {
+    margin: 10px 0;
+  }
+
+  .chart-container {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    margin-top: 30px;
+  }
+
+  .chart-container .chart {
+    flex: 0 0 40%;
+    max-width: 300px;
+    height: 200px;
+    margin: 10px 0;
+  }
+
+  .attendance-message {
+    text-align: center;
+    color: #e74c3c;
+    font-size: 1.2em;
+    margin-top: 20px;
+  }
+</style>
+{% endblock custom_css %}
+
+{% block page_title %}
+Attendance Data
+{% endblock page_title %}
+
+{% block main_content %}
+<section class="content">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card card-primary">
+          <div class="card-header">
+            <h3 class="card-title">View Attendance</h3>
+          </div>
+          <div class="card-body">
+            {% if attendance_reports %}
+            <table class="attendance-table">
+              <thead>
+                <tr>
+                  <th class="attendance-date">Date</th>
+                  <th class="attendance-status">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for attendance_report in attendance_reports %}
+                <tr>
+                  <td>{{ attendance_report.attendance_id.attendance_date }}</td>
+                  {% if attendance_report.status %}
+                  <td class="attendance-present">Present</td>
+                  {% else %}
+                  <td class="attendance-absent">Absent</td>
+                  {% endif %}
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+
+            <div class="attendance-summary">
+              <p>Total Attendance: <strong>{{ total_attendance }}</strong></p>
+              <p>Presence: <strong>{{ attendance_present }} ({{ presence_percentage|floatformat:2 }}%)</strong></p>
+              <p>Absence: <strong>{{ attendance_absent }} ({{ absence_percentage|floatformat:2 }}%)</strong></p>
+            </div>
+
+            <div class="chart-container">
+              <canvas id="attendanceBarChart" class="chart"></canvas>
+              <canvas id="attendancePieChart" class="chart"></canvas>
+            </div>
+            {% else %}
+            <div class="attendance-message alert alert-danger" style="color: #fff;">No Attendance Data Found!</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Bar Chart
+    const barCtx = document.getElementById('attendanceBarChart').getContext('2d');
+    new Chart(barCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Presence', 'Absence'],
+        datasets: [{
+          label: 'Attendance (%)',
+          data: [{{ presence_percentage }}, {{ absence_percentage }}],
+      backgroundColor: ['#27ae60', '#e74c3c']
+    }]
+      },
+    options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    scales: {
+      y: {
+        beginAtZero: true,
+        ticks: {
+          callback: function (value) {
+            return value + '%';
+          }
+        }
+      }
+    },
+    plugins: {
+      legend: {
+        display: true,
+        position: 'top'
+      }
+    }
+  }
+    });
+
+  // Pie Chart
+  const pieCtx = document.getElementById('attendancePieChart').getContext('2d');
+  new Chart(pieCtx, {
+    type: 'pie',
+    data: {
+      labels: ['Presence', 'Absence'],
+      datasets: [{
+        data: [{{ presence_percentage }}, {{ absence_percentage }}],
+    backgroundColor: ['#27ae60', '#e74c3c']
+  }]
+      },
+    options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    plugins: {
+      legend: {
+        display: true,
+        position: 'top'
+      }
+    }
+  }
+    });
+  });
+</script>
+{% endblock main_content %}

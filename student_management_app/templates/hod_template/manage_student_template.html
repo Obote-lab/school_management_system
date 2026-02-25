@@ -1,0 +1,95 @@
+{% extends 'hod_template/base_template.html' %}
+
+{% block page_title%}<h1>Manage Students</h1>{% endblock page_title %}
+
+{% block main_content %}
+{% load static %}
+
+<section class="content">
+    <!-- /.container-fluid -->
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Students Details</h3>
+        
+                        <div class="card-tools">
+                            <div class="input-group input-group-sm" style="width: 150px;">
+                                <input type="text" name="table_search" class="form-control float-right" placeholder="Search">
+        
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-default"><i class="fas fa-search"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- /.card-header -->
+                    <div class="card-body table-responsive p-0" style="height: 300px;">
+                        <table class="table table-head-fixed text-nowrap">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Profile Picture</th>
+                                    <th>First Name</th>
+                                    <th>Last Name</th>
+                                    <th>User Name</th>
+                                    <th>Email</th>
+                                    <th>Address</th>
+                                    <th>Gender</th>
+                                    <th>Session Year</th>
+                                    <th>Course</th>
+                                    <th>Last Login</th>
+                                    <th>Date Joined</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in students %}
+                                <tr>
+                                    <td>{{ student.id }}</td>
+                                    <td>
+                                        <a href="{% url 'edit_student' student.admin.id %}">
+                                            <img src="{% if student.profile_pic %}{{ MEDIA_URL }}{{ student.profile_pic }}{% else %}{% static 'dist/img/profile_pic.jpg' %}{% endif %}"
+                                                style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;">
+                                        </a>
+                                    </td>
+
+                                    <td>{{ student.admin.first_name }}</td>
+                                    <td>{{ student.admin.last_name }}</td>
+                                    <td>{{ student.admin.username }}</td>
+                                    <td>{{ student.admin.email }}</td>
+                                    <td>{{ student.address }}</td>
+                                    <td>{{ student.gender }}</td>
+                                    <td>{{ student.session_year_id.session_start_year }} TO {{ student.session_year_id.session_end_year }}</td>
+                                    <td>{{ student.course_id.Course_name }}</td>
+                                    <td>{{ student.admin.last_login }}</td>
+                                    <td>{{ student.admin.date_joined }}</td>
+                                    <td><a href="edit_student/{{student.admin.id }}" class="btn btn-success">Edit</a></td>
+                                </tr> 
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- /.card-body -->
+                </div>
+                <!-- /.card -->
+            </div>
+        </div>
+
+
+    </div>
+</section>
+
+{% endblock main_content %}
+
+
+
+
+
+
+
+
+
+
+

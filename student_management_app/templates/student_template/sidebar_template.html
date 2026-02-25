@@ -1,0 +1,98 @@
+{% load static %}
+
+<aside class="main-sidebar sidebar-dark-primary elevation-4"
+  style="background: linear-gradient(45deg, #171718, #5f615f); color: white;">
+  <!-- Brand Logo -->
+  <a href="" class="brand-link text-center" style="background-color: #3b5998; color: white;">
+    <img src="{% static 'dist/img/logo-color.png' %}" alt="IGSSAX Logo" class="brand-image img-circle elevation-3"
+      style="opacity: 0.8;">
+    <span class="brand-text font-weight-bold" style="font-size: 18px;">IGSSAX</span>
+  </a>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <!-- Sidebar user panel -->
+    <div class="user-panel mt-3 pb-3 mb-3 d-flex align-items-center"
+      style="background-color: #ffffff20; border-radius: 10px;">
+      <div class="image">
+        <img
+          src="{% if student and student.profile_pic %}{{ student.profile_pic.url }}{% else %}{% static 'dist/img/profile_pic.jpg' %}{% endif %}"
+          class="img-circle elevation-2" alt="User Image"
+          style="width: 80px; height: 80px; border: 2px solid white; object-fit: cover;">
+
+      </div>
+      <div class="info pl-2">
+        <a href="{% url 'student_profile' %}" class="d-block text-white font-weight-bold">{{ user.username }}</a>
+      </div>
+    </div>
+
+    <!-- Sidebar Menu -->
+    <nav class="mt-2">
+      <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+
+        <!-- Home -->
+        <li class="nav-item">
+          {% url 'student_home' as student_home %}
+          <a href="{{ student_home }}" class="nav-link {% if request.path == student_home %} active {% endif %}"
+            style="color: white;">
+            <i class="nav-icon fas fa-home text-warning"></i>
+            <p>Home</p>
+          </a>
+        </li>
+
+        <!-- View Attendance -->
+        <li class="nav-item">
+          {% url 'student_view_attendance' as student_view_attendance %}
+          <a href="{{ student_view_attendance }}"
+            class="nav-link {% if request.path == student_view_attendance %} active {% endif %}" style="color: white;">
+            <i class="nav-icon fas fa-calendar-alt text-success"></i>
+            <p>View Attendance</p>
+          </a>
+        </li>
+
+        <!-- Apply for Leave -->
+        <li class="nav-item">
+          {% url 'student_apply_leave' as student_apply_leave %}
+          <a href="{{ student_apply_leave }}"
+            class="nav-link {% if request.path == student_apply_leave %} active {% endif %}" style="color: white;">
+            <i class="nav-icon fas fa-paper-plane text-primary"></i>
+            <p>Apply for Leave</p>
+          </a>
+        </li>
+
+        <!-- Feedback -->
+        <li class="nav-item">
+          {% url 'student_feedback' as student_feedback %}
+          <a href="{{ student_feedback }}" class="nav-link {% if request.path == student_feedback %} active {% endif %}"
+            style="color: white;">
+            <i class="nav-icon fas fa-comments text-info"></i>
+            <p>Feedback Message</p>
+          </a>
+        </li>
+
+        <!-- Results -->
+        <li class="nav-item">
+          {% url 'student_view_result' as student_view_result %}
+          <a href="{{ student_view_result }}"
+            class="nav-link {% if request.path == student_view_result %} active {% endif %}" style="color: white;">
+            <i class="nav-icon fas fa-chart-line text-danger"></i>
+            <p>Result(s)</p>
+          </a>
+        </li>
+
+        <!-- Notifications -->
+        <li class="nav-item">
+          {% url 'student_all_notification' as student_all_notification %}
+          <a href="{{ student_all_notification }}"
+            class="nav-link {% if request.path == student_all_notification %} active {% endif %}" style="color: white;">
+            <i class="nav-icon fas fa-bell text-warning"></i>
+            <p>Notifications</p>
+          </a>
+        </li>
+
+      </ul>
+    </nav>
+    <!-- /.sidebar-menu -->
+  </div>
+  <!-- /.sidebar -->
+</aside>
